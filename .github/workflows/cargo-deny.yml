@@ -1,0 +1,55 @@
+name: cargo-deny
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * *"   # daily, catches new advisories
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cargo-deny:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        checks:
+          - advisories
+          - bans licenses sources
+    # a new advisory shouldn't block unrelated PRs
+    continue-on-error: ${{ matrix.checks == 'advisories' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check ${{ matrix.checks }}
+    update-deps:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo update
+        run: cargo update 2>&1 | tee update.log
+      - name: Check advisories, licenses, bans, sources
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+      - name: Test
+        run: cargo test --all-features
+      - name: Open PR
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: deps/cargo-update
+          commit-message: "chore(deps): cargo update"
+          title: "chore(deps): update Cargo.lock"
+          body-path: update.log
+          add-paths: Cargo.lock
+          delete-branch: true
