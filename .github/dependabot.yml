@@ -10,6 +10,8 @@ updates:
         update-types:
           - "patch"
           - "minor"
+    cooldown:
+      default-days: 7
   - package-ecosystem: cargo
     directory: /
     schedule:
@@ -28,3 +30,5 @@ updates:
         # built with the exact set of dependencies and those are up to date.
         update-types:
           - "version-update:semver-patch"
+    cooldown:
+      default-days: 7
