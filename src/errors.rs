@@ -2,7 +2,10 @@ use hex::FromHexError;
 
 #[derive(Debug)]
 pub enum NoiseError {
+    RngError,
+    BufferTooSmall,
     DecryptionError,
+    EncryptionError,
     UnsupportedMessageLengthError,
     ExhaustedNonceError,
     InvalidKeyError,
@@ -22,7 +25,10 @@ impl std::fmt::Display for NoiseError {
     #[inline]
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match *self {
+            NoiseError::RngError => write!(f, "Rng failed to generate random bytes"),
+            NoiseError::BufferTooSmall => write!(f, "Buffer too small."),
             NoiseError::DecryptionError => write!(f, "Unsuccesful decryption."),
+            NoiseError::EncryptionError => write!(f, "Unsuccesful encryption."),
             NoiseError::UnsupportedMessageLengthError => write!(f, "Unsupported Message Length."),
             NoiseError::ExhaustedNonceError => write!(
                 f,

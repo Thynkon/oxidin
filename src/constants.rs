@@ -4,9 +4,11 @@
 //pub const DHLEN: usize = curve25519::SECRET_LENGTH;
 pub const DHLEN: usize = 32;
 pub(crate) const HASHLEN: usize = 32;
+pub(crate) const KEYLEN: usize = 32;
 pub(crate) const BLOCKLEN: usize = 64;
 pub(crate) const EMPTY_HASH: [u8; DHLEN] = [0_u8; HASHLEN];
 pub(crate) const EMPTY_KEY: [u8; DHLEN] = [0_u8; DHLEN];
+pub(crate) const EMPTY_CHAINING_KEY: [u8; HASHLEN] = [0_u8; HASHLEN];
 ////pub const MAC_LENGTH: usize = chacha20poly1305::MAC_LENGTH;
 pub(crate) const MAX_MESSAGE: usize = 0xFFFF;
 pub(crate) const MAX_NONCE: u64 = u64::MAX;
